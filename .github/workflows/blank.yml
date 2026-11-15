@@ -15,6 +15,30 @@ jobs:
       - name: Kodni olish
         uses: actions/checkout@v4
 
+      - name: Loyihani topish
+        id: find
+        run: |
+          echo "Repo ichidagi fayllar:"
+          find . -not -path './.git/*' -not -path './.git' | head -60
+          S=""
+          if [ -f settings.gradle ]; then S="./settings.gradle"; fi
+          if [ -z "$S" ]; then S=$(find . -name settings.gradle -not -path './.git/*' | head -1); fi
+          if [ -z "$S" ]; then
+            Z=$(find . -iname '*.zip' -not -path './.git/*' | head -1)
+            if [ -n "$Z" ]; then
+              echo "ZIP topildi: $Z — ochilmoqda"
+              unzip -q -o "$Z" -d _src
+              S=$(find _src -name settings.gradle | head -1)
+            fi
+          fi
+          if [ -z "$S" ]; then
+            echo "::error::settings.gradle topilmadi. Repoga MROS-Kalendar.zip ni yoki loyiha fayllarini yuklang."
+            exit 1
+          fi
+          D=$(dirname "$S")
+          echo "Loyiha papkasi: $D"
+          echo "dir=$D" >> "$GITHUB_OUTPUT"
+
       - name: Java 17
         uses: actions/setup-java@v4
         with:
@@ -27,10 +51,11 @@ jobs:
           gradle-version: '8.7'
 
       - name: APK yig'ish
+        working-directory: ${{ steps.find.outputs.dir }}
         run: gradle :app:assembleRelease --no-daemon --stacktrace
 
       - name: APK nomini o'zgartirish
-        run: cp app/build/outputs/apk/release/app-release.apk "MROS-Kalendar-v1.0.${{ github.run_number }}.apk"
+        run: cp "${{ steps.find.outputs.dir }}/app/build/outputs/apk/release/app-release.apk" "MROS-Kalendar-v1.0.${{ github.run_number }}.apk"
 
       - name: Artifact sifatida yuklash
         uses: actions/upload-artifact@v4
