@@ -22,6 +22,7 @@ for c, t, d, h, dur, loc in [(1, 'Jamoa yig‘ilishi', 0, 10, 60, 'Ofis, 3-qavat
 def ochish(w=14):
     sh('am', 'force-stop', PKG)
     start(wait=w)
+    settle(90)
 
 
 start(wait=30)
