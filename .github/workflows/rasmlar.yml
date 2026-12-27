@@ -42,11 +42,12 @@ jobs:
           sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
           IMG="system-images;android-37.0;google_apis;x86_64"
           (yes || true) | sdkmanager --licenses > /dev/null || true
           sdkmanager "platform-tools" "emulator" "$IMG" > /dev/null
           echo no | avdmanager create avd -f -n a17 -k "$IMG" -d pixel_7
-          AVD=$(find ~/.android ~/.config -name config.ini -path '*a17.avd*' 2>/dev/null | head -1)
+          AVD="$ANDROID_AVD_HOME/a17.avd/config.ini"
           sed -i '/^hw.ramSize/d;/^hw.keyboard=/d;/^disk.dataPartition.size/d' "$AVD"
           printf 'hw.ramSize=4096\nhw.keyboard=yes\ndisk.dataPartition.size=4G\n' >> "$AVD"
           df -h ~ | tail -1; ls -l /dev/kvm
@@ -65,7 +66,7 @@ jobs:
 
       - name: Xato bo'lsa — oxirgi ekran
         if: failure()
-        run: adb logcat -d -b crash | tail -80; adb exec-out screencap -p > screenshots/xato.png || true
+        run: timeout 20 adb logcat -d -b crash | tail -80; timeout 20 adb exec-out screencap -p > screenshots/xato.png || true
 
       - uses: actions/upload-artifact@v4
         if: always()
