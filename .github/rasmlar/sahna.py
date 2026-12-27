@@ -1,7 +1,7 @@
 import time, datetime as dt
 from telefon import *
 
-begin('uz.mros.calendar', 'ilova.apk')
+PKG = begin('uz.mros.calendar', 'ilova.apk')
 sync = '?caller_is_syncadapter=true&account_name=namuna&account_type=LOCAL'
 cal = 'content://com.android.calendar/calendars' + sync
 for i, (n, c) in enumerate([('Shaxsiy', -16745729), ('Ish', -27392), ('Oila', -13318311)]):
@@ -27,20 +27,21 @@ def ochish(w=14):
 start(wait=30)
 ochish()
 shot('01-oy')
-at(.14, .088, 5)
+at(.14, .088, 9)
 shot('04-yil')
 ochish()
 d = red_dot()
 print('bugun:', d)
 if d:
-    at(*d, 5)
+    at(*d, 9)
     shot('02-kun')
     ochish()
-at(.91, .088, 5)
-shot('03-yangi-tadbir')
-ochish()
-at(.91, .937, 5)
+at(.91, .937, 9)
 shot('05-sozlamalar')
 dark(True)
 ochish()
 shot('06-qora-rejim')
+dark(False)
+ochish()
+at(.91, .088, 12)
+shot('03-yangi-tadbir')
