@@ -46,3 +46,24 @@ dark(False)
 ochish()
 at(.91, .088, 12)
 shot('03-yangi-tadbir')
+
+
+# Eslatma haqiqatan bildirishnoma bo'lib chiqishi kerak
+sana = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=6))
+s = int(sana.timestamp() * 1000)
+insert('content://com.android.calendar/events', calendar_id=int(ids[0]), title='Eslatma sinovi', dtstart=s, dtend=s + 1800000, eventTimezone=tz, hasAlarm=1)
+eid = re.findall(r'_id=(\d+)', sh('content', 'query', '--uri', 'content://com.android.calendar/events', '--projection', '_id', '--where', "title='Eslatma sinovi'"))[-1]
+insert('content://com.android.calendar/reminders', event_id=int(eid), minutes=4, method=1)
+ochish()
+sh('input', 'keyevent', 'HOME')
+for _ in range(30):
+    if 'Eslatma sinovi' in sh('dumpsys', 'notification', '--noredact'):
+        print('ESLATMA CHIQDI')
+        break
+    time.sleep(8)
+else:
+    print(sh('sh', '-c', 'dumpsys alarm | grep -A6 uz.mros.calendar | head -30'))
+    raise SystemExit('Eslatma bildirishnomasi chiqmadi')
+sh('cmd', 'statusbar', 'expand-notifications')
+time.sleep(4)
+shot('07-eslatma')
